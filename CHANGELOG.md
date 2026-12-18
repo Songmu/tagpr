@@ -1,5 +1,27 @@
 # Changelog
 
+## [v1.22.1](https://github.com/Songmu/tagpr/compare/v1.22.0...v1.22.1) - 2026-12-18
+
+### Other Changes
+- refactor: separate release PR pagination from retry policy by @Songmu in https://github.com/Songmu/tagpr/pull/471
+- refactor: separate historical release version-file discovery by @Songmu in https://github.com/Songmu/tagpr/pull/470
+- refactor: separate SemVer and CalVer tag selection policies by @Songmu in https://github.com/Songmu/tagpr/pull/472
+- test: verify release label scope and final publication SHA by @Songmu in https://github.com/Songmu/tagpr/pull/473
+- test: characterize changelog filtering and failure behavior by @Songmu in https://github.com/Songmu/tagpr/pull/474
+- docs: add security policy by @Songmu in https://github.com/Songmu/tagpr/pull/488
+- ci: add a stable aggregate check for required status checks by @Songmu in https://github.com/Songmu/tagpr/pull/489
+- ci: remove default GITHUB_TOKEN permissions from tagpr and release workflows by @Songmu in https://github.com/Songmu/tagpr/pull/487
+### Dependency Updates
+- chore(deps): update go toolchain directive to v1.27.5 by @renovate[bot] in https://github.com/Songmu/tagpr/pull/477
+- build(deps): bump actions/create-github-app-token from 3.3.0 to 3.4.0 by @dependabot[bot] in https://github.com/Songmu/tagpr/pull/485
+- build(deps): bump reviewdog/action-staticcheck from 1.33.0 to 1.34.1 by @dependabot[bot] in https://github.com/Songmu/tagpr/pull/484
+- build(deps): bump peaceiris/actions-hugo from 3.2.1 to 3.3.0 by @dependabot[bot] in https://github.com/Songmu/tagpr/pull/483
+- build(deps): bump tcnksm/ghr from 0.18.5 to 0.18.6 by @dependabot[bot] in https://github.com/Songmu/tagpr/pull/478
+- build(deps): bump github.com/k1LoW/calver from 1.0.2 to 1.1.0 by @dependabot[bot] in https://github.com/Songmu/tagpr/pull/481
+- build(deps): bump golang.org/x/oauth2 from 0.37.0 to 0.38.0 by @dependabot[bot] in https://github.com/Songmu/tagpr/pull/479
+- chore(deps): update dependency gohugoio/hugo to v0.172.4 by @renovate[bot] in https://github.com/Songmu/tagpr/pull/482
+- build(deps): bump Songmu/tagpr from 1.21.4 to 1.22.0 by @dependabot[bot] in https://github.com/Songmu/tagpr/pull/476
+
 ## [v1.22.0](https://github.com/Songmu/tagpr/compare/v1.21.4...v1.22.0) - 2026-11-03
 
 ### Features
