@@ -8,9 +8,7 @@ on:
     - ".github/docs-release.yml"
   workflow_dispatch:
 permissions:
-  contents: write
-  pull-requests: write
-  issues: read
+  contents: read
 jobs:
   tagpr:
     runs-on: ubuntu-latest
