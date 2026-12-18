@@ -3,8 +3,7 @@ name: release build
 on:
   workflow_call:
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   build:

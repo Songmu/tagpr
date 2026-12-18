@@ -7,8 +7,7 @@ on:
     - "docs/**"
     - ".github/docs-release.yml"
   workflow_dispatch:
-permissions:
-  contents: read
+permissions: {}
 jobs:
   tagpr:
     runs-on: ubuntu-latest

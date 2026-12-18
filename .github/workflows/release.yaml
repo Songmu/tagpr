@@ -6,8 +6,7 @@ on:
     - "v[0-9]+.[0-9]+.[0-9]+"
   workflow_dispatch:
 
-permissions:
-  contents: read
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
