@@ -7,10 +7,7 @@ on:
     - "gh2changelog/**"
     - ".github/gh2changelog-release.yml"
   workflow_dispatch:
-permissions:
-  contents: write
-  pull-requests: write
-  issues: read
+permissions: {}
 jobs:
   tagpr:
     runs-on: ubuntu-latest
