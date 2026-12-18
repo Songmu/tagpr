@@ -36,3 +36,13 @@ jobs:
       run: go -C gh2changelog test -race ./...
     - name: Send coverage
       uses: codecov/codecov-action@v7.1.1
+  test-result:
+    if: always()
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+    - name: check test results
+      run: test "$TEST_RESULT" = success
+      env:
+        TEST_RESULT: ${{ needs.test.result }}
