@@ -5,7 +5,7 @@ import (
 	"encoding/json"
 	"strings"
 
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 )
 
 func (tp *tagpr) updateReleasePullRequestBranchRef(ctx context.Context, rcBranch string, ref *github.Reference, newCommit *github.Commit) error {

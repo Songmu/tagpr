@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 )
 
 func (tp *tagpr) manualReleaseCommits(releaseBranch, rcBranch, commitMessage, changelogMessage string) []string {

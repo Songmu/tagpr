@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"github.com/Songmu/tagpr/gh2changelog"
-	"github.com/google/go-github/v93/github"
+	"github.com/google/go-github/v94/github"
 )
 
 func TestGH2Changelog(t *testing.T) {
