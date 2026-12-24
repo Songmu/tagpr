@@ -17,6 +17,24 @@ GitHub は 2 つのバージョン間にあるプルリクエストとコント�
 
 リリースプルリクエストのマージ後、GitHub Release の作成が有効な場合、tagpr は最終タグ用にノートを再生成し、返されたタイトルと本文を Release に使います。リリース作成前にノートを生成することで、リリースプルリクエスト自身がリリース済みの変更として含まれることも防ぎます。
 
+## 独自のノートを追加する {#add-your-own-notes}
+
+生成ノートは変更の一覧であり、ユーザーが何をすべきかは伝えません。アップグレード時の注意などの独自の文章を追加するには、リリース PR ブランチの changelog を編集し、新しいバージョンのセクションで次のマーカーの間に書きます。
+
+```markdown
+## [v1.3.0](https://github.com/...) - 2026-01-02
+
+<!-- tagpr:notes -->
+### Upgrade notes
+
+- The `--old` option has been removed. Use `--new` instead.
+<!-- /tagpr:notes -->
+
+- Add the new option by @someone in https://github.com/...
+```
+
+tagpr はリリースプルリクエストの更新時にこのノートを引き継ぎ、本文にも表示します。マージ後は、マージされたコミットからノートを読み取り、GitHub Release の生成ノートの前に置きます。新しいバージョンのセクションに対するその他の編集は、更新のたびに tagpr がセクションを再生成するため保持されません。`tagpr.changelog = false` の場合、ノートは利用できません。
+
 ## 生成ノートをカスタマイズする {#customize-generated-notes}
 
 GitHub はデフォルトで `.github/release.yml` または `.github/release.yaml` を読み取ります。このファイルでは次を定義できます。

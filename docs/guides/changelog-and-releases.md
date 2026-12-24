@@ -29,6 +29,30 @@ tag when GitHub Release creation is enabled, and uses the returned title and bod
 the release. Generating the notes before creating the release also prevents the release
 pull request itself from being included as a released change.
 
+## Add your own notes
+
+Generated notes list what changed, but not what users have to do about it. To add upgrade
+notes or other text of your own, edit the changelog in the release PR branch and write it
+between these markers in the new version section:
+
+```markdown
+## [v1.3.0](https://github.com/...) - 2026-01-02
+
+<!-- tagpr:notes -->
+### Upgrade notes
+
+- The `--old` option has been removed. Use `--new` instead.
+<!-- /tagpr:notes -->
+
+- Add the new option by @someone in https://github.com/...
+```
+
+tagpr keeps the notes when it updates the release pull request, and shows them in its
+body. After the merge, it reads them from the merged commit and puts them before the
+generated notes in the GitHub Release. Other edits to the new version section are not
+kept, because tagpr generates it again on each update. Notes are not available with
+`tagpr.changelog = false`.
+
 ## Customize generated notes
 
 GitHub reads `.github/release.yml` or `.github/release.yaml` by default. The file can

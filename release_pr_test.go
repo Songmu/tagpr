@@ -55,6 +55,7 @@ type releasePRRequests struct {
 	pullStatus     int
 	mergeStatus    map[string]int
 	mergeTrees     map[string]string
+	mergeWithGit   bool
 }
 
 // newReleasePRTagpr exercises local Git normally and stubs only the GitHub
@@ -225,7 +226,7 @@ func newReleasePRTagpr(t *testing.T, r *testRepo) (*tagpr, *releasePRRequests) {
 			requests.notes = append(requests.notes, body)
 			encode(map[string]string{
 				"name": "notes",
-				"body": "## What's Changed\n* A feature\n\n**Full Changelog**: https://" + req.Host + "/Songmu/tagpr/compare/v0.1.0...v0.2.0",
+				"body": "## What's Changed\n* A feature\n\n**Full Changelog**: https://" + req.Host + "/Songmu/tagpr/compare/v0.1.0..." + body.TagName,
 			})
 		case path == "/git/trees" && req.Method == http.MethodPost:
 			var body releasePRTree
@@ -281,6 +282,19 @@ func newReleasePRTagpr(t *testing.T, r *testRepo) (*tagpr, *releasePRRequests) {
 			if status := requests.mergeStatus[body.Head]; status != 0 {
 				w.WriteHeader(status)
 				encode(map[string]string{"message": "merge failed"})
+				return
+			}
+			if requests.mergeWithGit {
+				base, _, _ := strings.Cut(gitInput("", "ls-remote", "origin", "refs/heads/tagpr-temp"), "\t")
+				out, err := exec.Command("git", "merge-tree", "--write-tree", base, body.Head).Output()
+				if err != nil {
+					w.WriteHeader(http.StatusConflict)
+					encode(map[string]string{"message": "Merge conflict"})
+					return
+				}
+				merged := gitInput("", "commit-tree", strings.TrimSpace(string(out)), "-m", "merge", "-p", base, "-p", body.Head)
+				gitInput("", "push", "origin", merged+":refs/heads/tagpr-temp")
+				encode(repositoryCommit(merged))
 				return
 			}
 			tree, ok := requests.mergeTrees[body.Head]
