@@ -815,6 +815,10 @@ func TestRunCherryPicksOldestFirstAndReloads(t *testing.T) {
 	if !reflect.DeepEqual(replayTrees, wantReplayTrees) {
 		t.Errorf("temporary replay trees = %v, want latest accepted trees %v", replayTrees, wantReplayTrees)
 	}
+	if want := `::warning title=commit dropped from the release pull request::` + conflict + ` "conflicting manual change" conflicts`; strings.Count(requests.stderrAtPR, "::warning ") != 1 ||
+		!strings.Contains(requests.stderrAtPR, want) {
+		t.Errorf("stderr = %q, want one warning containing %q", requests.stderrAtPR, want)
+	}
 	if len(requests.replayedSHAs) != 4 {
 		t.Fatalf("successful replay commits = %v, want four (excluding conflict)", requests.replayedSHAs)
 	}

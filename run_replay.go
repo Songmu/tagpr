@@ -118,6 +118,11 @@ func (tp *tagpr) replayReleaseCommit(ctx context.Context, commitish, tempRef str
 		ctx, tp.owner, tp.repo, mergeRequest)
 	if err != nil {
 		if resp.StatusCode == 409 {
+			subject, _, _ := strings.Cut(cherryPickCommit.Commit.GetMessage(), "\n")
+			showWarningAnnotation(tp.c.errStream, "commit dropped from the release pull request", fmt.Sprintf(
+				"%s %q conflicts with the updated release pull request and was not carried forward. "+
+					"Apply it to the release pull request branch again if it is still needed.",
+				cherryPickCommit.GetSHA(), subject))
 			return newCommit, nil
 		}
 		tp.showGHError(err, resp)

@@ -52,6 +52,10 @@ func showErrorAnnotation(w io.Writer, title, message string) {
 	fmt.Fprintf(w, "::error title=%s::%s\n", title, escapeWorkflowCommandData(message))
 }
 
+func showWarningAnnotation(w io.Writer, title, message string) {
+	fmt.Fprintf(w, "::warning title=%s::%s\n", title, escapeWorkflowCommandData(message))
+}
+
 func escapeWorkflowCommandData(s string) string {
 	r := strings.NewReplacer(
 		"%", "%25",
