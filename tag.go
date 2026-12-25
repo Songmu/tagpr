@@ -621,6 +621,16 @@ func (tp *tagpr) completeRelease(
 		if err != nil {
 			return err
 		}
+		written, err := tp.mergedReleaseNotes(plan)
+		if errors.Is(err, errInvalidNotes) {
+			// The merged commit cannot be fixed anymore, so this must not block the release
+			showWarningAnnotation(tp.c.errStream, "release notes left out", err.Error())
+		} else if err != nil {
+			return err
+		}
+		if written != "" {
+			notes.Body = written + "\n\n" + notes.Body
+		}
 	}
 	if !tagExists {
 		if err := tp.createAndPushReleaseTag(plan); err != nil {

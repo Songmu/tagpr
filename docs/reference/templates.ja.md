@@ -25,6 +25,8 @@ Merging this pull request will create {{.NextVersion}}.
 | `.NextVersion` | 有効時に `v` を含み、`tagPrefix` を除いた提案バージョン | `v1.2.3` |
 | `.Branch` | リリースプルリクエストに使うブランチ | `tagpr-from-v1.2.2` |
 | `.Changelog` | GitHub が返す生成リリースノート | `## What's Changed ...` |
+| `.Notes` | メンテナーが changelog に[追加したノート](../guides/changelog-and-releases.md#add-your-own-notes)。なければ空 | `### Upgrade notes ...` |
+| `.ChangelogEditURL` | リリース PR ブランチの changelog の編集ページ。`tagpr.changelog = false` の場合は空 | `https://github.com/.../edit/tagpr-from-v1.2.2/CHANGELOG.md` |
 | `.TagPrefix` | 末尾のスラッシュを除いた、正規化済み monorepo タグプレフィックス | `tools` |
 
 同じテンプレートを複数のプロジェクトで使う場合は `.TagPrefix` を使います。

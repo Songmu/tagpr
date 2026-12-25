@@ -27,6 +27,8 @@ produces `Release v1.2.3` as the title and uses the remaining Markdown as the bo
 | `.NextVersion` | Proposed version, including `v` when enabled but excluding `tagPrefix` | `v1.2.3` |
 | `.Branch` | Branch used for the release pull request | `tagpr-from-v1.2.2` |
 | `.Changelog` | Generated release notes returned by GitHub | `## What's Changed ...` |
+| `.Notes` | [Notes that maintainers added](../guides/changelog-and-releases.md#add-your-own-notes) to the changelog, or empty | `### Upgrade notes ...` |
+| `.ChangelogEditURL` | Page to edit the changelog in the release PR branch, or empty when `tagpr.changelog = false` | `https://github.com/.../edit/tagpr-from-v1.2.2/CHANGELOG.md` |
 | `.TagPrefix` | Normalized monorepo tag prefix without the trailing slash | `tools` |
 
 Use `.TagPrefix` when the same template serves multiple projects:

@@ -394,7 +394,11 @@ func (tp *tagpr) Run(ctx context.Context) (runErr error) {
 	if err != nil {
 		return err
 	}
-	newCommit, ref, err = tp.replayManualReleaseCommits(ctx, releaseBranch, rcBranch, commitMessage, changelogMessage, newCommit, ref)
+	pending, err := tp.pendingReleaseChangelog(releaseBranch, rcBranch, changelogMessage)
+	if err != nil {
+		return err
+	}
+	newCommit, ref, err = tp.replayManualReleaseCommits(ctx, releaseBranch, rcBranch, commitMessage, changelogMessage, pending, newCommit, ref)
 	if err != nil {
 		return err
 	}
@@ -403,9 +407,13 @@ func (tp *tagpr) Run(ctx context.Context) (runErr error) {
 		return err
 	}
 
-	draft, prArg := tp.releasePullRequestTemplate(ctx, latestSemverTag, releaseBranch, rcBranch, currVer, nextVer)
+	var notes string
+	if pending != nil && tp.cfg.Changelog() {
+		notes = pending.notes
+	}
+	draft, prArg := tp.releasePullRequestTemplate(ctx, latestSemverTag, releaseBranch, rcBranch, notes, currVer, nextVer)
 	pt := loadPRTmpl(tp.cfg)
-	newCommit, err = tp.commitReleaseChangelog(ctx, draft, newCommit, changelogMessage)
+	newCommit, err = tp.commitReleaseChangelog(ctx, draft, notes, newCommit, changelogMessage)
 	if err != nil {
 		return err
 	}

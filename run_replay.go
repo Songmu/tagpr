@@ -33,7 +33,7 @@ func (tp *tagpr) manualReleaseCommits(releaseBranch, rcBranch, commitMessage, ch
 	return cherryPicks
 }
 
-func (tp *tagpr) replayManualReleaseCommits(ctx context.Context, releaseBranch, rcBranch, commitMessage, changelogMessage string, newCommit *github.Commit, ref *github.Reference) (*github.Commit, *github.Reference, error) {
+func (tp *tagpr) replayManualReleaseCommits(ctx context.Context, releaseBranch, rcBranch, commitMessage, changelogMessage string, pending *pendingChangelog, newCommit *github.Commit, ref *github.Reference) (*github.Commit, *github.Reference, error) {
 	cherryPicks := tp.manualReleaseCommits(releaseBranch, rcBranch, commitMessage, changelogMessage)
 	if len(cherryPicks) == 0 {
 		return newCommit, ref, nil
@@ -56,7 +56,7 @@ func (tp *tagpr) replayManualReleaseCommits(ctx context.Context, releaseBranch, 
 	}
 
 	for i := len(cherryPicks) - 1; i >= 0; i-- {
-		newCommit, err = tp.replayReleaseCommit(ctx, cherryPicks[i], tempRef, newCommit)
+		newCommit, err = tp.replayReleaseCommit(ctx, cherryPicks[i], tempRef, pending, newCommit)
 		if err != nil {
 			return nil, nil, err
 		}
@@ -81,7 +81,7 @@ func (tp *tagpr) replayManualReleaseCommits(ctx context.Context, releaseBranch, 
 	return newCommit, ref, nil
 }
 
-func (tp *tagpr) replayReleaseCommit(ctx context.Context, commitish, tempRef string, newCommit *github.Commit) (*github.Commit, error) {
+func (tp *tagpr) replayReleaseCommit(ctx context.Context, commitish, tempRef string, pending *pendingChangelog, newCommit *github.Commit) (*github.Commit, error) {
 	cherryPickCommit, resp, err := tp.gh.Repositories.GetCommit(
 		ctx, tp.owner, tp.repo, commitish, nil)
 	if err != nil {
@@ -89,9 +89,20 @@ func (tp *tagpr) replayReleaseCommit(ctx context.Context, commitish, tempRef str
 		return nil, err
 	}
 
+	tree := newCommit.Tree
+	replay, err := tp.newChangelogReplay(commitish, tempRef, pending, newCommit)
+	if err != nil {
+		return nil, err
+	}
+	if replay != nil {
+		tree, err = tp.treeWithFile(ctx, newCommit.GetSHA(), replay.file, replay.withSection())
+		if err != nil {
+			return nil, err
+		}
+	}
 	commit := github.Commit{
 		Message: new("cherry-pick: " + commitish),
-		Tree:    newCommit.Tree,
+		Tree:    tree,
 		Parents: cherryPickCommit.Parents,
 	}
 	tempCommit, resp, err := tp.gh.Git.CreateCommit(ctx, tp.owner, tp.repo, commit, nil)
@@ -100,13 +111,7 @@ func (tp *tagpr) replayReleaseCommit(ctx context.Context, commitish, tempRef str
 		return nil, err
 	}
 
-	updateRef := github.UpdateRef{
-		SHA:   *tempCommit.SHA,
-		Force: new(true),
-	}
-	_, resp, err = tp.gh.Git.UpdateRef(ctx, tp.owner, tp.repo, tempRef, updateRef)
-	if err != nil {
-		tp.showGHError(err, resp)
+	if err := tp.updateTempRef(ctx, tempRef, tempCommit); err != nil {
 		return nil, err
 	}
 
@@ -118,17 +123,40 @@ func (tp *tagpr) replayReleaseCommit(ctx context.Context, commitish, tempRef str
 		ctx, tp.owner, tp.repo, mergeRequest)
 	if err != nil {
 		if resp.StatusCode == 409 {
-			return newCommit, nil
+			subject, _, _ := strings.Cut(cherryPickCommit.Commit.GetMessage(), "\n")
+			showWarningAnnotation(tp.c.errStream, "commit dropped from the release pull request", fmt.Sprintf(
+				"%s %q conflicts with the updated release pull request and was not carried forward. "+
+					"Apply it to the release pull request branch again if it is still needed.",
+				cherryPickCommit.GetSHA(), subject))
+			return newCommit, tp.updateTempRef(ctx, tempRef, newCommit)
 		}
 		tp.showGHError(err, resp)
 		return nil, err
+	}
+
+	tree = mergeCommit.Commit.Tree
+	if replay != nil {
+		if _, _, err := tp.c.Git("fetch", tp.remoteName, tempRef); err != nil {
+			return nil, err
+		}
+		merged, err := tp.fileAt(mergeCommit.GetSHA(), replay.file)
+		if err != nil {
+			return nil, err
+		}
+		tree, err = tp.treeWithFile(ctx, mergeCommit.GetSHA(), replay.file, replay.withoutSection(merged))
+		if err != nil {
+			return nil, err
+		}
+		if tree.GetSHA() == newCommit.Tree.GetSHA() {
+			return newCommit, tp.updateTempRef(ctx, tempRef, newCommit) // It only wrote notes
+		}
 	}
 
 	// The Author is not set because setting the same Author as the original commit makes it
 	// difficult to create a Verified Commit.
 	commit = github.Commit{
 		Message: cherryPickCommit.Commit.Message,
-		Tree:    mergeCommit.Commit.Tree,
+		Tree:    tree,
 		Parents: []*github.Commit{newCommit},
 	}
 	newCommit, resp, err = tp.gh.Git.CreateCommit(ctx, tp.owner, tp.repo, commit, nil)
@@ -137,14 +165,16 @@ func (tp *tagpr) replayReleaseCommit(ctx context.Context, commitish, tempRef str
 		return nil, err
 	}
 
-	updateRef = github.UpdateRef{
-		SHA:   *newCommit.SHA,
+	return newCommit, tp.updateTempRef(ctx, tempRef, newCommit)
+}
+
+func (tp *tagpr) updateTempRef(ctx context.Context, tempRef string, commit *github.Commit) error {
+	_, resp, err := tp.gh.Git.UpdateRef(ctx, tp.owner, tp.repo, tempRef, github.UpdateRef{
+		SHA:   commit.GetSHA(),
 		Force: new(true),
-	}
-	_, resp, err = tp.gh.Git.UpdateRef(ctx, tp.owner, tp.repo, tempRef, updateRef)
+	})
 	if err != nil {
 		tp.showGHError(err, resp)
-		return nil, err
 	}
-	return newCommit, nil
+	return err
 }

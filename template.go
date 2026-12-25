@@ -25,9 +25,23 @@ There are two ways to do it.
     - Add labels to this pull request like "tagpr:minor" or "tagpr:major"
     - If no conventional labels are added, the patch version is incremented as is.
 </details>
+{{if .ChangelogEditURL}}
+<details>
+<summary>How to add your own release notes</summary>
 
+[Edit the changelog]({{.ChangelogEditURL}}) in this branch, and write them between these markers in the section for {{.NextVersion}}. They are kept when this pull request is updated, and put at the top of the GitHub Release.
+
+~~~markdown
+<!-- tagpr:notes -->
+### Upgrade notes
+<!-- /tagpr:notes -->
+~~~
+</details>
+{{end}}
 ---
-{{.Changelog}}`
+{{if .Notes}}{{.Notes}}
+
+{{end}}{{.Changelog}}`
 
 var defaultTmpl *template.Template
 
@@ -41,6 +55,7 @@ func init() {
 
 type tmplArg struct {
 	NextVersion, Branch, TagPrefix string
+	Notes, ChangelogEditURL        string
 	loadChangelog                  func() (string, error)
 }
 

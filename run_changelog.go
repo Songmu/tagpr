@@ -2,8 +2,11 @@ package tagpr
 
 import (
 	"context"
+	"fmt"
 	"net/url"
 	"os"
+	"path"
+	"path/filepath"
 	"strings"
 	"time"
 
@@ -48,7 +51,7 @@ func (tp *tagpr) newReleaseDraft(ctx context.Context, latestSemverTag, releaseBr
 	return draft
 }
 
-func (tp *tagpr) releasePullRequestTemplate(ctx context.Context, latestSemverTag, releaseBranch, rcBranch string, currVer, nextVer *semv) (*lazyDraftChangelog, *tmplArg) {
+func (tp *tagpr) releasePullRequestTemplate(ctx context.Context, latestSemverTag, releaseBranch, rcBranch, notes string, currVer, nextVer *semv) (*lazyDraftChangelog, *tmplArg) {
 	host := "github.com"
 	if baseURL, err := url.Parse(tp.gh.BaseURL()); err == nil && baseURL.Host != "" {
 		host = strings.TrimPrefix(baseURL.Host, "api.")
@@ -60,6 +63,7 @@ func (tp *tagpr) releasePullRequestTemplate(ctx context.Context, latestSemverTag
 		NextVersion: nextVer.Tag(),
 		Branch:      rcBranch,
 		TagPrefix:   strings.TrimSuffix(tp.normalizedTagPrefix, "/"),
+		Notes:       notes,
 		loadChangelog: func() (string, error) {
 			generatedNotes, err := draft.GeneratedNotes()
 			if err != nil {
@@ -69,10 +73,14 @@ func (tp *tagpr) releasePullRequestTemplate(ctx context.Context, latestSemverTag
 				generatedNotes, host, tp.owner, tp.repo, currTag, nextTag, rcBranch), nil
 		},
 	}
+	if tp.cfg.Changelog() {
+		prArg.ChangelogEditURL = fmt.Sprintf("https://%s/%s/%s/edit/%s/%s",
+			host, tp.owner, tp.repo, rcBranch, path.Clean(filepath.ToSlash(tp.cfg.ChangelogFile())))
+	}
 	return draft, prArg
 }
 
-func (tp *tagpr) commitReleaseChangelog(ctx context.Context, draft *lazyDraftChangelog, newCommit *github.Commit, changelogMessage string) (*github.Commit, error) {
+func (tp *tagpr) commitReleaseChangelog(ctx context.Context, draft *lazyDraftChangelog, notes string, newCommit *github.Commit, changelogMessage string) (*github.Commit, error) {
 	if !tp.cfg.Changelog() {
 		return newCommit, nil
 	}
@@ -81,7 +89,7 @@ func (tp *tagpr) commitReleaseChangelog(ctx context.Context, draft *lazyDraftCha
 		return nil, err
 	}
 	changelogMd := tp.cfg.ChangelogFile()
-	changelog := result.changelog
+	changelog := withNotes(result.changelog, notes)
 	if !exists(changelogMd) {
 		logs, _, err := result.generator.Changelogs(ctx, 20)
 		if err != nil {
